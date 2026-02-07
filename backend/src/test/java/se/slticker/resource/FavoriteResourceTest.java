@@ -181,4 +181,186 @@ public class FavoriteResourceTest {
         .then()
             .statusCode(401);
     }
+
+    @Test
+    void addFavorite_withGroup_returnsFavoriteWithGroupId() {
+        // Create a group first
+        Long groupId = given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+            .contentType(ContentType.JSON)
+            .body("""
+                {"name": "Home"}
+                """)
+        .when()
+            .post("/api/groups")
+        .then()
+            .extract()
+            .jsonPath().getLong("id");
+
+        // Add favorite with group
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+            .contentType(ContentType.JSON)
+            .body(String.format("""
+                {
+                    "siteId": 1234,
+                    "siteName": "Slussen",
+                    "lineDesignation": "176",
+                    "direction": "Ropsten",
+                    "groupId": %d
+                }
+                """, groupId))
+        .when()
+            .post("/api/favorites")
+        .then()
+            .statusCode(200)
+            .body("groupId", equalTo(groupId.intValue()));
+    }
+
+    @Test
+    void addFavorite_withInvalidGroup_returnsBadRequest() {
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                    "siteId": 1234,
+                    "siteName": "Slussen",
+                    "lineDesignation": "176",
+                    "direction": "Ropsten",
+                    "groupId": 99999
+                }
+                """)
+        .when()
+            .post("/api/favorites")
+        .then()
+            .statusCode(400);
+    }
+
+    @Test
+    void getFavorites_filterByGroup_returnsOnlyGroupFavorites() {
+        // Create a group
+        Long groupId = given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+            .contentType(ContentType.JSON)
+            .body("""
+                {"name": "Home"}
+                """)
+        .when()
+            .post("/api/groups")
+        .then()
+            .extract()
+            .jsonPath().getLong("id");
+
+        // Add favorite with group
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+            .contentType(ContentType.JSON)
+            .body(String.format("""
+                {
+                    "siteId": 1234,
+                    "siteName": "Slussen",
+                    "lineDesignation": "176",
+                    "direction": "Ropsten",
+                    "groupId": %d
+                }
+                """, groupId))
+        .when()
+            .post("/api/favorites");
+
+        // Add favorite without group (default)
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                    "siteId": 5678,
+                    "siteName": "T-Centralen",
+                    "lineDesignation": "14",
+                    "direction": "Mörby"
+                }
+                """)
+        .when()
+            .post("/api/favorites");
+
+        // Get all favorites
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+        .when()
+            .get("/api/favorites")
+        .then()
+            .statusCode(200)
+            .body("$", hasSize(2));
+
+        // Get favorites for specific group
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+        .when()
+            .get("/api/favorites?groupId=" + groupId)
+        .then()
+            .statusCode(200)
+            .body("$", hasSize(1))
+            .body("[0].siteName", equalTo("Slussen"));
+
+        // Get favorites for default group
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+        .when()
+            .get("/api/favorites?groupId=default")
+        .then()
+            .statusCode(200)
+            .body("$", hasSize(1))
+            .body("[0].siteName", equalTo("T-Centralen"));
+    }
+
+    @Test
+    void deleteGroup_movesFavoritesToDefault() {
+        // Create a group
+        Long groupId = given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+            .contentType(ContentType.JSON)
+            .body("""
+                {"name": "Home"}
+                """)
+        .when()
+            .post("/api/groups")
+        .then()
+            .extract()
+            .jsonPath().getLong("id");
+
+        // Add favorite with group
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+            .contentType(ContentType.JSON)
+            .body(String.format("""
+                {
+                    "siteId": 1234,
+                    "siteName": "Slussen",
+                    "lineDesignation": "176",
+                    "direction": "Ropsten",
+                    "groupId": %d
+                }
+                """, groupId))
+        .when()
+            .post("/api/favorites");
+
+        // Delete the group
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+        .when()
+            .delete("/api/groups/" + groupId)
+        .then()
+            .statusCode(204);
+
+        // Favorite should now be in default group
+        given()
+            .cookie("SLTICKER_SESSION", sessionCookie)
+        .when()
+            .get("/api/favorites?groupId=default")
+        .then()
+            .statusCode(200)
+            .body("$", hasSize(1))
+            .body("[0].siteName", equalTo("Slussen"))
+            .body("[0].groupId", nullValue());
+    }
 }

@@ -7,7 +7,8 @@ public record FavoriteResponse(
     Integer siteId,
     String siteName,
     String lineDesignation,
-    String direction
+    String direction,
+    Long groupId
 ) {
     public static FavoriteResponse from(Favorite favorite) {
         return new FavoriteResponse(
@@ -15,7 +16,8 @@ public record FavoriteResponse(
             favorite.siteId,
             favorite.siteName,
             favorite.lineDesignation,
-            favorite.direction
+            favorite.direction,
+            favorite.group != null ? favorite.group.id : null
         );
     }
 }

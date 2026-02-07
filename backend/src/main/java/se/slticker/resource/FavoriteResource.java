@@ -9,6 +9,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import se.slticker.dto.FavoriteRequest;
@@ -27,9 +28,21 @@ public class FavoriteResource {
     FavoriteService favoriteService;
 
     @GET
-    public List<FavoriteResponse> getFavorites(@CookieParam(AuthResource.SESSION_COOKIE) String sessionId) {
+    public List<FavoriteResponse> getFavorites(
+            @CookieParam(AuthResource.SESSION_COOKIE) String sessionId,
+            @QueryParam("groupId") String groupIdParam) {
         Long userId = AuthResource.getUserIdFromSession(sessionId);
-        return favoriteService.getFavorites(userId).stream()
+
+        if (groupIdParam == null) {
+            // No filter - return all favorites
+            return favoriteService.getFavorites(userId).stream()
+                    .map(FavoriteResponse::from)
+                    .toList();
+        }
+
+        // Handle "default" for null group_id
+        Long groupId = "default".equals(groupIdParam) ? null : Long.parseLong(groupIdParam);
+        return favoriteService.getFavoritesByGroup(userId, groupId).stream()
                 .map(FavoriteResponse::from)
                 .toList();
     }
@@ -45,7 +58,8 @@ public class FavoriteResource {
                 request.siteId(),
                 request.siteName(),
                 request.lineDesignation(),
-                request.direction()
+                request.direction(),
+                request.groupId()
             );
             return Response.ok(FavoriteResponse.from(favorite)).build();
         } catch (IllegalArgumentException e) {

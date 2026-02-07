@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
@@ -14,6 +14,8 @@ vi.mock('./api/client', () => ({
     addFavorite: vi.fn(),
     deleteFavorite: vi.fn(),
     searchSites: vi.fn(),
+    getGroups: vi.fn(),
+    createGroup: vi.fn(),
   },
 }));
 
@@ -21,6 +23,7 @@ describe('App - Full User Flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.mocked(api.getGroups).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -43,17 +46,19 @@ describe('App - Full User Flow', () => {
       siteName: 'Slussen',
       lineDesignation: '176',
       direction: 'Ropsten',
+      groupId: null,
     });
 
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     render(<App />);
 
-    // Step 1: Register
-    await user.click(screen.getByText(/register/i));
+    // Step 1: Register - click the "Register" link to switch forms
+    await user.click(screen.getByRole('button', { name: /^register$/i }));
     await user.type(screen.getByLabelText(/username/i), 'testuser');
     await user.type(screen.getByLabelText(/password/i), 'password123');
-    await user.click(screen.getByRole('button', { name: /register/i }));
+    // Click the submit button (which says "Register")
+    await user.click(screen.getByRole('button', { name: /^register$/i }));
 
     // Wait for dashboard
     await waitFor(() => {
@@ -61,7 +66,7 @@ describe('App - Full User Flow', () => {
     });
 
     // Step 2: Add favorite
-    await user.click(screen.getByRole('button', { name: /add/i }));
+    await user.click(screen.getByRole('button', { name: /add favorite/i }));
 
     // Search for stop
     await user.type(screen.getByPlaceholderText(/search/i), 'Slussen');
@@ -75,15 +80,16 @@ describe('App - Full User Flow', () => {
 
     // Select line
     await waitFor(() => {
-      expect(screen.getByText(/176.*Ropsten/)).toBeInTheDocument();
+      expect(screen.getByText('176')).toBeInTheDocument();
+      expect(screen.getByText('Ropsten')).toBeInTheDocument();
     });
 
     // Update mock to return the new favorite
     vi.mocked(api.getFavorites).mockResolvedValue([
-      { id: 1, siteId: 1234, siteName: 'Slussen', lineDesignation: '176', direction: 'Ropsten' },
+      { id: 1, siteId: 1234, siteName: 'Slussen', lineDesignation: '176', direction: 'Ropsten', groupId: null },
     ]);
 
-    await user.click(screen.getByText(/176.*Ropsten/));
+    await user.click(screen.getByRole('button', { name: /176/ }));
 
     // Step 3: View departures
     await waitFor(() => {

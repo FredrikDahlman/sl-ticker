@@ -35,6 +35,10 @@ public class Favorite extends PanacheEntityBase {
     @Column(nullable = false)
     public String direction;
 
+    @ManyToOne
+    @JoinColumn(name = "group_id")
+    public FavoriteGroup group;
+
     public static List<Favorite> findByUser(User user) {
         return list("user", user);
     }
@@ -42,5 +46,16 @@ public class Favorite extends PanacheEntityBase {
     public static Favorite findDuplicate(User user, Integer siteId, String lineDesignation, String direction) {
         return find("user = ?1 and siteId = ?2 and lineDesignation = ?3 and direction = ?4",
                 user, siteId, lineDesignation, direction).firstResult();
+    }
+
+    public static List<Favorite> findByUserAndGroup(User user, FavoriteGroup group) {
+        if (group == null) {
+            return list("user = ?1 and group is null", user);
+        }
+        return list("user = ?1 and group = ?2", user, group);
+    }
+
+    public static void clearGroupForAll(FavoriteGroup group) {
+        update("group = null where group = ?1", group);
     }
 }

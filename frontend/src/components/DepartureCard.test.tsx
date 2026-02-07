@@ -11,6 +11,7 @@ describe('DepartureCard', () => {
     siteName: 'Slussen',
     lineDesignation: '176',
     direction: 'Ropsten',
+    groupId: null,
   };
 
   const departures: Departure[] = [

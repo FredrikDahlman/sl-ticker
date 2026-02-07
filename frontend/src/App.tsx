@@ -4,6 +4,7 @@ import { LoginForm } from './components/LoginForm';
 import { RegisterForm } from './components/RegisterForm';
 import { Dashboard } from './components/Dashboard';
 import { AddFavoriteFlow } from './components/AddFavoriteFlow';
+import { getStoredGroupId } from './components/GroupSelector';
 import './App.css';
 
 type AuthView = 'login' | 'register';
@@ -13,6 +14,9 @@ function AppContent() {
   const [authView, setAuthView] = useState<AuthView>('login');
   const [showAddFavorite, setShowAddFavorite] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedGroupId, setSelectedGroupId] = useState<number | 'default' | null>(
+    () => getStoredGroupId()
+  );
 
   const handleAuthSuccess = () => {
     setRefreshKey((k) => k + 1);
@@ -59,6 +63,7 @@ function AppContent() {
           <AddFavoriteFlow
             onComplete={handleAddComplete}
             onCancel={() => setShowAddFavorite(false)}
+            defaultGroupId={selectedGroupId}
           />
         ) : (
           <>
@@ -70,7 +75,11 @@ function AppContent() {
                 + Add Favorite
               </button>
             </div>
-            <Dashboard key={refreshKey} />
+            <Dashboard
+              key={refreshKey}
+              selectedGroupId={selectedGroupId}
+              onGroupChange={setSelectedGroupId}
+            />
           </>
         )}
       </main>

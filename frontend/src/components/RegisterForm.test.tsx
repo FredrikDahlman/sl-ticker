@@ -31,7 +31,7 @@ describe('RegisterForm', () => {
 
     expect(screen.getByLabelText(/username/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /register/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^register$/i })).toBeInTheDocument();
   });
 
   it('submits form with username and password', async () => {
@@ -43,7 +43,7 @@ describe('RegisterForm', () => {
 
     await user.type(screen.getByLabelText(/username/i), 'newuser');
     await user.type(screen.getByLabelText(/password/i), 'password123');
-    await user.click(screen.getByRole('button', { name: /register/i }));
+    await user.click(screen.getByRole('button', { name: /^register$/i }));
 
     await waitFor(() => {
       expect(api.register).toHaveBeenCalledWith('newuser', 'password123');
@@ -59,7 +59,7 @@ describe('RegisterForm', () => {
 
     await user.type(screen.getByLabelText(/username/i), 'existinguser');
     await user.type(screen.getByLabelText(/password/i), 'password123');
-    await user.click(screen.getByRole('button', { name: /register/i }));
+    await user.click(screen.getByRole('button', { name: /^register$/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/username already exists/i)).toBeInTheDocument();
@@ -74,7 +74,7 @@ describe('RegisterForm', () => {
 
     await user.type(screen.getByLabelText(/username/i), 'newuser');
     await user.type(screen.getByLabelText(/password/i), 'ab');
-    await user.click(screen.getByRole('button', { name: /register/i }));
+    await user.click(screen.getByRole('button', { name: /^register$/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/password must be at least/i)).toBeInTheDocument();

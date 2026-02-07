@@ -4,5 +4,6 @@ public record FavoriteRequest(
     Integer siteId,
     String siteName,
     String lineDesignation,
-    String direction
+    String direction,
+    Long groupId
 ) {}

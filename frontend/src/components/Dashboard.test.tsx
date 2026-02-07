@@ -8,18 +8,25 @@ vi.mock('../api/client', () => ({
     getFavorites: vi.fn(),
     getDepartures: vi.fn(),
     deleteFavorite: vi.fn(),
+    getGroups: vi.fn(),
   },
 }));
+
+const defaultProps = {
+  selectedGroupId: null as number | 'default' | null,
+  onGroupChange: vi.fn(),
+};
 
 describe('Dashboard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(api.getGroups).mockResolvedValue([]);
   });
 
   it('displays empty state when no favorites', async () => {
     vi.mocked(api.getFavorites).mockResolvedValue([]);
 
-    render(<Dashboard />);
+    render(<Dashboard {...defaultProps} />);
 
     await waitFor(() => {
       expect(screen.getByText(/no favorites/i)).toBeInTheDocument();
@@ -28,13 +35,13 @@ describe('Dashboard', () => {
 
   it('displays favorites with departure times', async () => {
     vi.mocked(api.getFavorites).mockResolvedValue([
-      { id: 1, siteId: 1234, siteName: 'Slussen', lineDesignation: '176', direction: 'Ropsten' },
+      { id: 1, siteId: 1234, siteName: 'Slussen', lineDesignation: '176', direction: 'Ropsten', groupId: null },
     ]);
     vi.mocked(api.getDepartures).mockResolvedValue([
       { lineDesignation: '176', transportMode: 'BUS', destination: 'Ropsten', display: '5 min', scheduled: '10:00', expected: '10:05' },
     ]);
 
-    render(<Dashboard />);
+    render(<Dashboard {...defaultProps} />);
 
     await waitFor(() => {
       expect(screen.getByText('Slussen')).toBeInTheDocument();
@@ -44,12 +51,12 @@ describe('Dashboard', () => {
 
   it('displays multiple favorites', async () => {
     vi.mocked(api.getFavorites).mockResolvedValue([
-      { id: 1, siteId: 1234, siteName: 'Slussen', lineDesignation: '176', direction: 'Ropsten' },
-      { id: 2, siteId: 5678, siteName: 'T-Centralen', lineDesignation: '14', direction: 'Mörby' },
+      { id: 1, siteId: 1234, siteName: 'Slussen', lineDesignation: '176', direction: 'Ropsten', groupId: null },
+      { id: 2, siteId: 5678, siteName: 'T-Centralen', lineDesignation: '14', direction: 'Mörby', groupId: null },
     ]);
     vi.mocked(api.getDepartures).mockResolvedValue([]);
 
-    render(<Dashboard />);
+    render(<Dashboard {...defaultProps} />);
 
     await waitFor(() => {
       expect(screen.getByText('Slussen')).toBeInTheDocument();
@@ -60,7 +67,7 @@ describe('Dashboard', () => {
   it('shows loading state initially', () => {
     vi.mocked(api.getFavorites).mockImplementation(() => new Promise(() => {}));
 
-    render(<Dashboard />);
+    render(<Dashboard {...defaultProps} />);
 
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
   });
@@ -68,7 +75,7 @@ describe('Dashboard', () => {
   it('shows error state on API failure', async () => {
     vi.mocked(api.getFavorites).mockRejectedValue(new Error('Network error'));
 
-    render(<Dashboard />);
+    render(<Dashboard {...defaultProps} />);
 
     await waitFor(() => {
       expect(screen.getByText(/error/i)).toBeInTheDocument();

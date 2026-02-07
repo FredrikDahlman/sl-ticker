@@ -1,12 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { api, type Favorite, type Departure } from '../api/client';
 import { DepartureCard } from './DepartureCard';
+import { GroupSelector } from './GroupSelector';
+
+interface DashboardProps {
+  selectedGroupId: number | 'default' | null;
+  onGroupChange: (groupId: number | 'default' | null) => void;
+}
 
 interface DepartureData {
   [favoriteId: number]: Departure[];
 }
 
-export function Dashboard() {
+export function Dashboard({ selectedGroupId, onGroupChange }: DashboardProps) {
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [departures, setDepartures] = useState<DepartureData>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -15,7 +21,7 @@ export function Dashboard() {
 
   const fetchFavorites = useCallback(async () => {
     try {
-      const data = await api.getFavorites();
+      const data = await api.getFavorites(selectedGroupId ?? undefined);
       setFavorites(data);
       setError(null);
     } catch (err) {
@@ -23,7 +29,7 @@ export function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [selectedGroupId]);
 
   const fetchDepartures = useCallback(async (favorite: Favorite) => {
     setLoadingDepartures(prev => new Set(prev).add(favorite.id));
@@ -79,33 +85,35 @@ export function Dashboard() {
     return <div className="dashboard-error">Error: {error}</div>;
   }
 
-  if (favorites.length === 0) {
-    return (
-      <div className="dashboard-empty">
-        <p>No favorites yet. Add some stops to get started!</p>
-      </div>
-    );
-  }
-
   return (
     <div className="dashboard">
+      <GroupSelector
+        selectedGroupId={selectedGroupId}
+        onGroupChange={onGroupChange}
+      />
       <div className="dashboard-header">
         <h2>Your Departures</h2>
         <button onClick={handleRefresh} className="refresh-button">
           Refresh
         </button>
       </div>
-      <div className="favorites-grid">
-        {favorites.map(favorite => (
-          <DepartureCard
-            key={favorite.id}
-            favorite={favorite}
-            departures={departures[favorite.id] || []}
-            onDelete={handleDelete}
-            isLoading={loadingDepartures.has(favorite.id)}
-          />
-        ))}
-      </div>
+      {favorites.length === 0 ? (
+        <div className="dashboard-empty">
+          <p>No favorites in this group. Add some stops to get started!</p>
+        </div>
+      ) : (
+        <div className="favorites-grid">
+          {favorites.map(favorite => (
+            <DepartureCard
+              key={favorite.id}
+              favorite={favorite}
+              departures={departures[favorite.id] || []}
+              onDelete={handleDelete}
+              isLoading={loadingDepartures.has(favorite.id)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -27,8 +27,10 @@ describe('LineSelector', () => {
     render(<LineSelector site={site} onSelect={vi.fn()} onCancel={vi.fn()} />);
 
     await waitFor(() => {
-      expect(screen.getByText(/176.*Ropsten/)).toBeInTheDocument();
-      expect(screen.getByText(/4.*Södra station/)).toBeInTheDocument();
+      expect(screen.getByText('176')).toBeInTheDocument();
+      expect(screen.getByText('Ropsten')).toBeInTheDocument();
+      expect(screen.getByText('4')).toBeInTheDocument();
+      expect(screen.getByText('Södra station')).toBeInTheDocument();
     });
   });
 
@@ -41,7 +43,8 @@ describe('LineSelector', () => {
     render(<LineSelector site={site} onSelect={vi.fn()} onCancel={vi.fn()} />);
 
     await waitFor(() => {
-      const items = screen.getAllByRole('button', { name: /176.*Ropsten/ });
+      // Only one button for line 176 should exist (duplicates removed)
+      const items = screen.getAllByText('176');
       expect(items).toHaveLength(1);
     });
   });
@@ -56,10 +59,11 @@ describe('LineSelector', () => {
     render(<LineSelector site={site} onSelect={onSelect} onCancel={vi.fn()} />);
 
     await waitFor(() => {
-      expect(screen.getByText(/176.*Ropsten/)).toBeInTheDocument();
+      expect(screen.getByText('176')).toBeInTheDocument();
     });
 
-    await user.click(screen.getByText(/176.*Ropsten/));
+    // Click on the line button (contains both 176 and Ropsten)
+    await user.click(screen.getByRole('button', { name: /176/ }));
 
     expect(onSelect).toHaveBeenCalledWith('176', 'Ropsten');
   });
@@ -88,6 +92,11 @@ describe('LineSelector', () => {
     const user = userEvent.setup();
 
     render(<LineSelector site={site} onSelect={vi.fn()} onCancel={onCancel} />);
+
+    // Wait for loading to finish so the cancel button appears
+    await waitFor(() => {
+      expect(screen.getByText(/no lines/i)).toBeInTheDocument();
+    });
 
     await user.click(screen.getByRole('button', { name: /cancel/i }));
 

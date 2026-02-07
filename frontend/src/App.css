@@ -10,6 +10,10 @@ body {
   color: #333;
 }
 
+button {
+  color: #333;
+}
+
 /* App Layout */
 .app {
   min-height: 100vh;
@@ -332,6 +336,7 @@ body {
   border-radius: 4px;
   max-height: 200px;
   overflow-y: auto;
+  background-color: white;
 }
 
 .result-item {
@@ -339,14 +344,16 @@ body {
   width: 100%;
   padding: 0.75rem;
   border: none;
-  background: none;
+  background: white;
   text-align: left;
   cursor: pointer;
   font-size: 1rem;
+  color: #333;
 }
 
 .result-item:hover {
   background-color: #f0f0f0;
+  color: #333;
 }
 
 .searching,
@@ -375,15 +382,17 @@ body {
   padding: 0.75rem;
   border: 1px solid #ddd;
   border-radius: 4px;
-  background: none;
+  background: white;
   cursor: pointer;
   margin-bottom: 0.5rem;
   font-size: 1rem;
+  color: #333;
 }
 
 .line-item:hover {
   border-color: #0066cc;
   background-color: #f0f8ff;
+  color: #333;
 }
 
 .line-item .line-number {
@@ -405,10 +414,12 @@ body {
   border-radius: 4px;
   cursor: pointer;
   margin-top: 1rem;
+  color: #333;
 }
 
 .cancel-button:hover {
   background-color: #e0e0e0;
+  color: #333;
 }
 
 .saving {
@@ -420,4 +431,130 @@ body {
 .no-lines {
   color: #999;
   font-style: italic;
+}
+
+/* Group Selector */
+.group-selector {
+  margin-bottom: 1rem;
+}
+
+.group-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.group-tab {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #333;
+}
+
+.group-tab:hover {
+  border-color: #0066cc;
+}
+
+.group-tab.active {
+  background-color: #0066cc;
+  color: white;
+  border-color: #0066cc;
+}
+
+.group-tab-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.group-delete-btn {
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  padding: 0.25rem;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.group-delete-btn:hover {
+  color: #c00;
+}
+
+.group-add-btn {
+  padding: 0.5rem 1rem;
+  border: 1px dashed #ccc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.group-add-btn:hover {
+  border-color: #0066cc;
+  color: #0066cc;
+}
+
+.group-create-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.group-create-input,
+.group-edit-input {
+  padding: 0.5rem;
+  border: 1px solid #0066cc;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  width: 120px;
+  color: #333;
+  background-color: white;
+}
+
+.group-create-save,
+.group-create-cancel {
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  color: #333;
+}
+
+.group-create-save {
+  background-color: #0066cc;
+  color: white;
+}
+
+.group-create-cancel {
+  background-color: #f0f0f0;
+}
+
+/* Group select in AddFavoriteFlow */
+.group-select-wrapper {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.group-select-wrapper label {
+  font-weight: 500;
+  color: #333;
+}
+
+.group-select {
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  background: white;
+  color: #333;
+  min-width: 150px;
 }

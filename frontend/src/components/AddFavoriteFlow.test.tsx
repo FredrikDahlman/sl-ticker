@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AddFavoriteFlow } from './AddFavoriteFlow';
@@ -9,6 +9,7 @@ vi.mock('../api/client', () => ({
     searchSites: vi.fn(),
     getDepartures: vi.fn(),
     addFavorite: vi.fn(),
+    getGroups: vi.fn(),
   },
 }));
 
@@ -16,6 +17,7 @@ describe('AddFavoriteFlow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.mocked(api.getGroups).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -66,6 +68,7 @@ describe('AddFavoriteFlow', () => {
       siteName: 'Slussen',
       lineDesignation: '176',
       direction: 'Ropsten',
+      groupId: null,
     });
     const onComplete = vi.fn();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -79,8 +82,11 @@ describe('AddFavoriteFlow', () => {
     await user.click(screen.getByText('Slussen'));
 
     // Select line
-    await waitFor(() => expect(screen.getByText(/176.*Ropsten/)).toBeInTheDocument());
-    await user.click(screen.getByText(/176.*Ropsten/));
+    await waitFor(() => {
+      expect(screen.getByText('176')).toBeInTheDocument();
+      expect(screen.getByText('Ropsten')).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: /176/ }));
 
     await waitFor(() => {
       expect(api.addFavorite).toHaveBeenCalledWith({
@@ -88,6 +94,7 @@ describe('AddFavoriteFlow', () => {
         siteName: 'Slussen',
         lineDesignation: '176',
         direction: 'Ropsten',
+        groupId: null,
       });
       expect(onComplete).toHaveBeenCalled();
     });

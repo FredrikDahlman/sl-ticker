@@ -16,6 +16,12 @@ export interface Favorite {
   siteName: string;
   lineDesignation: string;
   direction: string;
+  groupId: number | null;
+}
+
+export interface FavoriteGroup {
+  id: number;
+  name: string;
 }
 
 export interface Site {
@@ -85,9 +91,35 @@ class ApiClient {
     return this.request(`/api/sites/${siteId}/departures`);
   }
 
+  // Groups endpoints
+  async getGroups(): Promise<FavoriteGroup[]> {
+    return this.request('/api/groups');
+  }
+
+  async createGroup(name: string): Promise<FavoriteGroup> {
+    return this.request('/api/groups', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    });
+  }
+
+  async updateGroup(id: number, name: string): Promise<FavoriteGroup> {
+    return this.request(`/api/groups/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ name }),
+    });
+  }
+
+  async deleteGroup(id: number): Promise<void> {
+    return this.request(`/api/groups/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
   // Favorites endpoints
-  async getFavorites(): Promise<Favorite[]> {
-    return this.request('/api/favorites');
+  async getFavorites(groupId?: number | 'default'): Promise<Favorite[]> {
+    const params = groupId !== undefined ? `?groupId=${groupId}` : '';
+    return this.request(`/api/favorites${params}`);
   }
 
   async addFavorite(favorite: Omit<Favorite, 'id'>): Promise<Favorite> {
