@@ -102,4 +102,18 @@ describe('LineSelector', () => {
 
     expect(onCancel).toHaveBeenCalled();
   });
+
+  it('displays transport emoji for each line', async () => {
+    vi.mocked(api.getDepartures).mockResolvedValue([
+      { lineDesignation: '176', transportMode: 'BUS', destination: 'Ropsten', display: '5 min', scheduled: '10:00', expected: '10:05' },
+      { lineDesignation: '14', transportMode: 'METRO', destination: 'Fruängen', display: '2 min', scheduled: '10:00', expected: '10:00' },
+    ]);
+
+    render(<LineSelector site={site} onSelect={vi.fn()} onCancel={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('🚌')).toBeInTheDocument();
+      expect(screen.getByText('🚇')).toBeInTheDocument();
+    });
+  });
 });

@@ -1,4 +1,5 @@
 import type { Favorite, Departure } from '../api/client';
+import { getTransportEmoji } from '../utils/transportEmoji';
 
 interface DepartureCardProps {
   favorite: Favorite;
@@ -8,12 +9,16 @@ interface DepartureCardProps {
 }
 
 export function DepartureCard({ favorite, departures, onDelete, isLoading }: DepartureCardProps) {
+  const transportMode = departures[0]?.transportMode;
+  const emoji = getTransportEmoji(transportMode);
+
   return (
     <div className="departure-card">
       <div className="departure-card-header">
         <div className="departure-info">
           <h3>{favorite.siteName}</h3>
           <p className="line-info">
+            <span className="transport-emoji">{emoji}</span>
             <span className="line-number">{favorite.lineDesignation}</span>
             <span className="direction">{favorite.direction}</span>
           </p>

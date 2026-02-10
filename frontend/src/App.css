@@ -201,6 +201,12 @@ button {
   }
 }
 
+@media (min-width: 900px) {
+  .favorites-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 /* Departure Card */
 .departure-card {
   background: white;
@@ -226,6 +232,10 @@ button {
   gap: 0.5rem;
   align-items: center;
   margin: 0;
+}
+
+.transport-emoji {
+  font-size: 1.25rem;
 }
 
 .line-number {

@@ -66,4 +66,25 @@ describe('DepartureCard', () => {
 
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
   });
+
+  it('displays transport emoji for bus departures', () => {
+    render(<DepartureCard favorite={favorite} departures={departures} onDelete={vi.fn()} />);
+
+    expect(screen.getByText('🚌')).toBeInTheDocument();
+  });
+
+  it('displays fallback emoji when no departures', () => {
+    render(<DepartureCard favorite={favorite} departures={[]} onDelete={vi.fn()} />);
+
+    expect(screen.getByText('🚏')).toBeInTheDocument();
+  });
+
+  it('displays metro emoji for metro departures', () => {
+    const metroDepartures: Departure[] = [
+      { lineDesignation: '14', transportMode: 'METRO', destination: 'Fruängen', display: '2 min', scheduled: '10:00', expected: '10:00' },
+    ];
+    render(<DepartureCard favorite={favorite} departures={metroDepartures} onDelete={vi.fn()} />);
+
+    expect(screen.getByText('🚇')).toBeInTheDocument();
+  });
 });

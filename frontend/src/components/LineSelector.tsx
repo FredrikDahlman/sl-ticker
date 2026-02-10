@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api, type Site, type Departure } from '../api/client';
+import { getTransportEmoji } from '../utils/transportEmoji';
 
 interface LineSelectorProps {
   site: Site;
@@ -75,6 +76,7 @@ export function LineSelector({ site, onSelect, onCancel }: LineSelectorProps) {
                 onClick={() => onSelect(line.lineDesignation, line.direction)}
                 className="line-item"
               >
+                <span className="transport-emoji">{getTransportEmoji(line.transportMode)}</span>
                 <span className="line-number">{line.lineDesignation}</span>
                 <span className="line-direction">{line.direction}</span>
               </button>
